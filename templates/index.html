@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanjay's Task Manager</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 680px; margin: 40px auto; padding: 18px; background: #f4f6f8; color: #243b53; }
+    .add-form { display: flex; gap: 8px; }
+    input { flex: 1; min-width: 0; padding: 10px; }
+    button { padding: 10px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { background: white; padding: 12px; margin: 10px 0; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 6px; }
+    .completed { text-decoration: line-through; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Sanjay's Task Manager</h1>
+  <p>Hosted on Render with PostgreSQL</p>
+  <form class="add-form" action="{{ url_for('add_task') }}" method="POST">
+    <input type="text" name="title" placeholder="Enter a new task" maxlength="255" required>
+    <button type="submit">Add Task</button>
+  </form>
+  <ul>
+    {% for task in tasks %}
+    <li>
+      <span class="{{ 'completed' if task.status == 'Completed' else '' }}">{{ task.title }}</span>
+      <div class="actions">
+        {% if task.status != 'Completed' %}
+        <form action="{{ url_for('complete_task', task_id=task.id) }}" method="POST">
+          <button type="submit">Complete</button>
+        </form>
+        {% endif %}
+        <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST">
+          <button type="submit">Delete</button>
+        </form>
+      </div>
+    </li>
+    {% else %}
+    <li>No tasks yet. Add one above.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
